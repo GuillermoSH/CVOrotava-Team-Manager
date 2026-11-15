@@ -123,7 +123,9 @@ export default function JornadasView({
     <div className="w-full max-w-[80rem]">
       <PageHeader title="Jornadas" subtitle={subtitle} />
 
-      <div className="reveal mb-6 flex flex-wrap items-center gap-x-4 gap-y-3" style={reveal(1)}>
+      {/* z-dropdown: la animación de entrada crea un contexto de apilado por sección; sin esto el menú de
+          temporada queda por debajo de la sección siguiente y no se puede pulsar. */}
+      <div className="reveal relative z-[var(--z-dropdown)] mb-6 flex flex-wrap items-center gap-x-4 gap-y-3" style={reveal(1)}>
         <FilterBar
           className="mb-0"
           filters={{ season, gender: canPickGender ? gender : undefined }}
