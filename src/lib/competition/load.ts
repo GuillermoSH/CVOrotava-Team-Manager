@@ -133,6 +133,8 @@ export type FedMatchContext = {
   match: CompetitionMatch;
   /** Nuestro partido enlazado a este de la federación (notas y vídeo son nuestros). */
   ours: { id: string; video_url: string | null; notes: string | null } | null;
+  /** Vídeo subido para este partido cuando no es nuestro (no hay `ours`). */
+  rivalVideo: { id: string; url: string } | null;
 };
 
 /** Un partido de la federación con su competición, su grupo y su jornada; null si no existe. */
@@ -156,6 +158,10 @@ export async function getFedMatchContext(
     .eq("fed_match_id", fedMatchId)
     .maybeSingle();
 
+  const { data: rival } = ours
+    ? { data: null }
+    : await supabaseAdmin.from("videos").select("id, url").eq("fed_match_id", fedMatchId).maybeSingle();
+
   return {
     season,
     gender,
@@ -163,6 +169,7 @@ export async function getFedMatchContext(
     group: grp,
     round,
     match,
+    rivalVideo: rival ? { id: rival.id as string, url: rival.url as string } : null,
     ours: ours ? { id: ours.id as string, video_url: (ours.video_url as string | null) ?? null, notes: (ours.notes as string | null) ?? null } : null,
   };
 }

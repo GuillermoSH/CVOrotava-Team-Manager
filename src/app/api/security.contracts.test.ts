@@ -25,6 +25,7 @@ const mutating: Array<{ file: string; methods: string[] }> = [
   { file: "src/app/api/match_sets/route.ts", methods: ["POST"] },
   { file: "src/app/api/videos/route.ts", methods: ["POST"] },
   { file: "src/app/api/videos/[id]/route.ts", methods: ["PUT", "DELETE"] },
+  { file: "src/app/api/videos/fed-match/route.ts", methods: ["POST", "DELETE"] },
   { file: "src/app/api/payments/route.ts", methods: ["POST"] },
   { file: "src/app/api/payments/[id]/route.ts", methods: ["PATCH", "DELETE"] },
   { file: "src/app/api/users/route.ts", methods: ["GET", "PATCH"] },

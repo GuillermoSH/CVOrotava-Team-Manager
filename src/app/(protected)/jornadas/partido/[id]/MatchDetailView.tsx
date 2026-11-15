@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronLeft } from "@fortawesome/free-solid-svg-icons";
 import SegmentedControl from "@/components/ui/SegmentedControl";
@@ -75,6 +76,88 @@ function SetsTable({ match, home, away }: Readonly<{ match: CompetitionMatch; ho
   );
 }
 
+/** Formulario para subir el vídeo de un partido de otros equipos (solo administración). */
+function RivalVideoForm({ fedMatchId, current, onClose }: Readonly<{ fedMatchId: number; current: string | null; onClose: () => void }>) {
+  const router = useRouter();
+  const [url, setUrl] = useState(current ?? "");
+  const [notify, setNotify] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const send = async (method: "POST" | "DELETE") => {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/videos/fed-match", {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(method === "POST" ? { fed_match_id: fedMatchId, url: url.trim(), notify_team: notify } : { fed_match_id: fedMatchId }),
+      });
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as { error?: unknown } | null;
+        setError(typeof body?.error === "string" ? body.error : "No se ha podido guardar el vídeo. Revisa el enlace.");
+        return;
+      }
+      onClose();
+      router.refresh();
+    } catch {
+      setError("Sin conexión. Inténtalo de nuevo.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        void send("POST");
+      }}
+      className="mx-auto mb-6 flex max-w-xl flex-col gap-3 rounded-xl border border-[var(--glass-border)] bg-[var(--surface-faint)] p-4"
+    >
+      <label className="flex flex-col gap-1.5 text-sm font-medium text-[var(--text-secondary)]">
+        Enlace del vídeo (YouTube)
+        <input
+          type="url"
+          required
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+          placeholder="https://www.youtube.com/watch?v=…"
+          className="min-h-11 rounded-lg border border-[var(--glass-border)] bg-[var(--form-input-bg)] px-3 text-sm text-[var(--text-primary)]"
+        />
+      </label>
+      {current ? null : (
+        <label className="flex min-h-11 items-center gap-2 text-sm text-[var(--text-secondary)]">
+          <input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} className="h-4 w-4" />
+          Avisar al equipo por correo
+        </label>
+      )}
+      {error ? (
+        <p role="alert" className="text-sm text-red-400">
+          {error}
+        </p>
+      ) : null}
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="submit"
+          disabled={busy || !url.trim()}
+          className="inline-flex min-h-11 cursor-pointer items-center rounded-lg bg-[var(--accent)] px-4 text-sm font-semibold text-white disabled:opacity-50"
+        >
+          {busy ? "Guardando…" : "Guardar vídeo"}
+        </button>
+        <button type="button" onClick={onClose} disabled={busy} className={`${link} cursor-pointer text-[var(--text-secondary)]`}>
+          Cancelar
+        </button>
+        {current ? (
+          <button type="button" onClick={() => void send("DELETE")} disabled={busy} className={`${link} cursor-pointer text-red-400`}>
+            Quitar vídeo
+          </button>
+        ) : null}
+      </div>
+    </form>
+  );
+}
+
 export default function MatchDetailView({
   match,
   teams,
@@ -85,6 +168,7 @@ export default function MatchDetailView({
   ours,
   report,
   isAdmin,
+  rivalVideo = null,
 }: Readonly<{
   match: CompetitionMatch;
   teams: Teams;
@@ -95,11 +179,14 @@ export default function MatchDetailView({
   ours: { id: string; video_url: string | null; notes: string | null } | null;
   report: MatchReport | null;
   isAdmin: boolean;
+  rivalVideo?: { id: string; url: string } | null;
 }>) {
   const played = match.status === "played";
   const home = name(teams, match.homeId);
   const away = name(teams, match.awayId);
-  const hasVideo = Boolean(ours?.video_url);
+  const videoUrl = ours?.video_url ?? rivalVideo?.url ?? null;
+  const hasVideo = Boolean(videoUrl);
+  const [editingVideo, setEditingVideo] = useState(false);
   const [tab, setTab] = useState<Tab>(played ? "resumen" : "scout");
 
   const canScout = match.homeId !== null && match.awayId !== null;
@@ -148,6 +235,11 @@ export default function MatchDetailView({
               Editar partido
             </Link>
           ) : null}
+          {!ours && isAdmin ? (
+            <button type="button" onClick={() => setEditingVideo((v) => !v)} aria-expanded={editingVideo} className={`${link} cursor-pointer text-[var(--accent)]`}>
+              {hasVideo ? "Cambiar vídeo" : "Subir vídeo"}
+            </button>
+          ) : null}
           {match.reportUrl ? (
             <a href={`/api/fed/report/${match.id}`} target="_blank" rel="noopener noreferrer" className={`${link} text-[var(--text-secondary)]`}>
               Acta en PDF
@@ -155,6 +247,10 @@ export default function MatchDetailView({
           ) : null}
         </div>
       </header>
+
+      {!ours && isAdmin && editingVideo ? (
+        <RivalVideoForm fedMatchId={match.id} current={rivalVideo?.url ?? null} onClose={() => setEditingVideo(false)} />
+      ) : null}
 
       {options.length > 1 ? (
         <SegmentedControl aria-label="Secciones del partido" value={tab} options={options} onChange={setTab} className="mb-6" />
@@ -193,9 +289,9 @@ export default function MatchDetailView({
         </div>
       ) : null}
 
-      {tab === "video" && ours?.video_url ? (
+      {tab === "video" && videoUrl ? (
         <a
-          href={ours.video_url}
+          href={videoUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex min-h-11 items-center rounded-lg border border-[var(--glass-border)] bg-[var(--surface-faint)] px-4 text-sm font-semibold text-[var(--accent)] hover:bg-[var(--glass-surface)]"

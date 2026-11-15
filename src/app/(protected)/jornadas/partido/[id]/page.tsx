@@ -33,6 +33,7 @@ export default async function FedMatchPage({ params }: Readonly<{ params: Promis
       roundLabel={ctx.round.label}
       backHref={jornadaHref({ season: ctx.season, gender: ctx.gender, groupId: ctx.group.id, roundIndex })}
       ours={ctx.ours}
+      rivalVideo={ctx.rivalVideo}
       report={report}
       isAdmin={user.isAdmin}
     />

@@ -5,6 +5,7 @@ import { sendNewVideoEmail } from "@/lib/email";
 import { findMatchForVideoEmail } from "@/lib/videos/findMatchForVideoEmail";
 import { isEligibleForVideoNotify } from "@/lib/videos/videoNotifyEligibility";
 import type { VideoType } from "@/lib/videos/constants";
+import type { VideoEmailMatchInput } from "@/lib/videos/videoEmailCopy";
 
 export async function listVideoNotifyEmails(
   gender: "male" | "female",
@@ -41,11 +42,13 @@ export async function notifyNewVideo(opts: {
   season?: string;
   matchId?: string | null;
   excludeEmail?: string | null;
+  /** Resumen ya construido (partidos de la federación, que no están en `matches`). */
+  match?: VideoEmailMatchInput | null;
 }): Promise<void> {
   try {
     const [to, match] = await Promise.all([
       listVideoNotifyEmails(opts.gender, opts.excludeEmail),
-      findMatchForVideoEmail({
+      opts.match ?? findMatchForVideoEmail({
         matchId: opts.matchId,
         url: opts.url,
         gender: opts.gender,
