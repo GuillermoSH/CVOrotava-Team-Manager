@@ -37,7 +37,7 @@ function SetsTable({ match, home, away }: Readonly<{ match: CompetitionMatch; ho
   const th = "px-3 py-2 text-xs font-medium text-[var(--text-muted)]";
   const td = "px-3 py-2.5 text-right tabular-nums";
   return (
-    <div className="max-w-xl overflow-x-auto rounded-xl border border-[var(--glass-border)]">
+    <div className="max-w-2xl overflow-x-auto rounded-xl border border-[var(--glass-border)]">
       <table className="w-full min-w-[18rem] border-collapse text-sm">
         <caption className="sr-only">Puntos de cada set</caption>
         <thead>
@@ -190,7 +190,7 @@ export default function MatchDetailView({
   const [tab, setTab] = useState<Tab>(played ? "resumen" : "scout");
 
   const canScout = match.homeId !== null && match.awayId !== null;
-  const scout = tab === "scout" && canScout ? scoutMatch(matchesKnownBefore(match, groupMatches), match.homeId!, match.awayId!) : null;
+  const scout = (tab === "scout" || tab === "resumen") && canScout ? scoutMatch(matchesKnownBefore(match, groupMatches), match.homeId!, match.awayId!) : null;
 
   const when = [match.date ? longDate(match.date) : "Fecha por confirmar", match.time, match.venue].filter(Boolean).join(" · ");
   const options: { value: Tab; label: string }[] = [
@@ -201,7 +201,7 @@ export default function MatchDetailView({
   ];
 
   return (
-    <div className="w-full max-w-[56rem]">
+    <div className="w-full max-w-[100rem]">
       <Link
         href={backHref}
         className="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] max-md:min-h-11"
@@ -210,18 +210,18 @@ export default function MatchDetailView({
         {roundTitle(roundLabel)} · {groupLabel(groupName)}
       </Link>
 
-      <header className="mb-6">
+      <header className="mb-8 rounded-2xl bg-[var(--surface-faint)] px-4 py-6 sm:px-8 sm:py-8 lg:py-10">
         <h1 className="sr-only">
           {home} contra {away}
         </h1>
-        <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-4 sm:gap-x-8">
-          <p className={`text-right text-lg leading-tight sm:text-2xl ${played && (match.homeSets ?? 0) > (match.awaySets ?? 0) ? "font-bold" : "font-medium text-[var(--text-secondary)]"}`}>{match.homeId !== null && teams[match.homeId] ? <Link href={teamHref(match.homeId)} className="hover:underline">{home}</Link> : home}</p>
-          <p className="text-center text-3xl font-bold tabular-nums sm:text-4xl" aria-label={played ? `Resultado ${match.homeSets} a ${match.awaySets}` : "Sin jugar"}>
+        <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-4 sm:gap-x-8 lg:gap-x-14">
+          <p className={`text-right text-lg leading-tight sm:text-2xl lg:text-4xl ${played && (match.homeSets ?? 0) > (match.awaySets ?? 0) ? "font-bold" : "font-medium text-[var(--text-secondary)]"}`}>{match.homeId !== null && teams[match.homeId] ? <Link href={teamHref(match.homeId)} className="hover:underline">{home}</Link> : home}</p>
+          <p className="text-center text-3xl font-bold tabular-nums sm:text-4xl lg:text-6xl" aria-label={played ? `Resultado ${match.homeSets} a ${match.awaySets}` : "Sin jugar"}>
             {played ? `${match.homeSets} – ${match.awaySets}` : "vs"}
           </p>
-          <p className={`text-left text-lg leading-tight sm:text-2xl ${played && (match.awaySets ?? 0) > (match.homeSets ?? 0) ? "font-bold" : "font-medium text-[var(--text-secondary)]"}`}>{match.awayId !== null && teams[match.awayId] ? <Link href={teamHref(match.awayId)} className="hover:underline">{away}</Link> : away}</p>
+          <p className={`text-left text-lg leading-tight sm:text-2xl lg:text-4xl ${played && (match.awaySets ?? 0) > (match.homeSets ?? 0) ? "font-bold" : "font-medium text-[var(--text-secondary)]"}`}>{match.awayId !== null && teams[match.awayId] ? <Link href={teamHref(match.awayId)} className="hover:underline">{away}</Link> : away}</p>
         </div>
-        <p className="mt-3 text-center text-sm text-[var(--text-muted)]">
+        <p className="mt-4 text-center text-sm text-[var(--text-muted)] lg:mt-6 lg:text-base">
           {when}
           {STATUS_LABEL[match.status] ? (
             <span className="ml-2 rounded bg-[var(--surface-faint)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--text-secondary)]">
@@ -257,7 +257,8 @@ export default function MatchDetailView({
       ) : null}
 
       {tab === "resumen" ? (
-        <div className="flex flex-col gap-6">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-x-10 gap-y-8 xl:grid-cols-[minmax(0,1fr)_minmax(24rem,0.9fr)]">
+          <div className="flex flex-col gap-6">
           {played ? (
             <section aria-labelledby="sets-title">
               <h2 id="sets-title" className="mb-3 text-lg font-semibold tracking-tight">
@@ -278,13 +279,22 @@ export default function MatchDetailView({
               <p className="whitespace-pre-line text-sm text-[var(--text-secondary)]">{ours.notes}</p>
             </section>
           ) : null}
+          </div>
+          {scout && match.homeId !== null && match.awayId !== null ? (
+            <section aria-labelledby="scout-title" className="hidden xl:block">
+              <h2 id="scout-title" className="mb-3 text-lg font-semibold tracking-tight">
+                Cómo llegan los equipos
+              </h2>
+              <MatchScoutPanel scout={scout} homeId={match.homeId} awayId={match.awayId} teams={teams} />
+            </section>
+          ) : null}
         </div>
       ) : null}
 
       {tab === "acta" && report ? <MatchReportPanel report={report} home={home} away={away} /> : null}
 
       {tab === "scout" && scout && match.homeId !== null && match.awayId !== null ? (
-        <div className="max-w-2xl">
+        <div className="max-w-3xl">
           <MatchScoutPanel scout={scout} homeId={match.homeId} awayId={match.awayId} teams={teams} />
         </div>
       ) : null}

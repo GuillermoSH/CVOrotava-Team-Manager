@@ -45,7 +45,7 @@ function ScoreLine({
           {played ? sets : ""}
         </span>
         {/* Ancho de cinco sets: el primer set y los sets ganados caen en la misma columna en todas las filas */}
-        <span className="flex w-[8.25rem] gap-2 text-xs text-[var(--text-muted)]">
+        <span className="hidden w-[8.25rem] gap-2 text-xs text-[var(--text-muted)] sm:flex">
           {setPoints.map((s, i) => (
             <span key={i} className={`w-5 text-right ${s.own > s.rival ? "font-semibold text-[var(--text-primary)]" : ""}`}>
               {s.own}
@@ -78,9 +78,9 @@ function MatchRow({ match, teams }: Readonly<{ match: CompetitionMatch; teams: T
       <Link
         href={fedMatchHref(match.id)}
         aria-label={`${teamName(teams, match.homeId)} contra ${teamName(teams, match.awayId)}: ver el partido`}
-        className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-3 transition-colors hover:bg-[var(--glass-surface)]"
+        className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-3.5 transition-colors hover:bg-[var(--glass-surface)] max-md:min-h-[4.5rem]"
       >
-        <span className="grid grid-cols-1 gap-y-2 md:grid-cols-[6.5rem_minmax(0,28rem)] md:items-center md:gap-x-4">
+        <span className="grid grid-cols-1 gap-y-2 md:grid-cols-[7rem_minmax(0,1fr)] md:items-center md:gap-x-4">
           <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 md:block">
             <span className="block text-sm font-semibold tabular-nums text-[var(--text-primary)]">{match.time ?? "Por fijar"}</span>
             {STATUS_LABEL[match.status] ? (

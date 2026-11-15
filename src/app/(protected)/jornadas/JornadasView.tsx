@@ -120,31 +120,34 @@ export default function JornadasView({
   const useStrip = group !== undefined && group.rounds.length > 1 && chips.every((c) => c !== null);
 
   return (
-    <div className="w-full max-w-[80rem]">
-      <PageHeader title="Jornadas" subtitle={subtitle} />
-
-      {/* z-dropdown: la animación de entrada crea un contexto de apilado por sección; sin esto el menú de
-          temporada queda por debajo de la sección siguiente y no se puede pulsar. */}
-      <div className="reveal relative z-[var(--z-dropdown)] mb-6 flex flex-wrap items-center gap-x-4 gap-y-3" style={reveal(1)}>
-        <FilterBar
-          className="mb-0"
-          filters={{ season, gender: canPickGender ? gender : undefined }}
-          setFilters={(updater) => {
-            const prev = { season, gender: canPickGender ? gender : undefined };
-            const nextFilters = typeof updater === "function" ? updater(prev) : updater;
-            go({ season: nextFilters.season, gender: nextFilters.gender });
-          }}
-          configs={filterConfigs}
-        />
-        {groups.length > 1 && group ? (
-          <SegmentedControl
-            aria-label="Grupo"
-            value={String(group.id)}
-            options={groups.map((g) => ({ value: String(g.id), label: groupLabel(g.name) }))}
-            onChange={(v) => setGroupId(Number(v))}
-          />
-        ) : null}
-      </div>
+    <div className="w-full max-w-[125rem]">
+      <PageHeader
+        title="Jornadas"
+        subtitle={subtitle}
+        className="reveal relative z-[var(--z-dropdown)]"
+        actions={
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <FilterBar
+              className="mb-0"
+              filters={{ season, gender: canPickGender ? gender : undefined }}
+              setFilters={(updater) => {
+                const prev = { season, gender: canPickGender ? gender : undefined };
+                const nextFilters = typeof updater === "function" ? updater(prev) : updater;
+                go({ season: nextFilters.season, gender: nextFilters.gender });
+              }}
+              configs={filterConfigs}
+            />
+            {groups.length > 1 && group ? (
+              <SegmentedControl
+                aria-label="Grupo"
+                value={String(group.id)}
+                options={groups.map((g) => ({ value: String(g.id), label: groupLabel(g.name) }))}
+                onChange={(v) => setGroupId(Number(v))}
+              />
+            ) : null}
+          </div>
+        }
+      />
 
       {!competition || !group ? (
         <p role={loadFailed ? "alert" : undefined} className="mt-6 text-sm text-[var(--text-muted)]">
@@ -153,10 +156,10 @@ export default function JornadasView({
             : "Todavía no hay datos de la federación para esta temporada. Se cargan con la sincronización semanal."}
         </p>
       ) : (
-        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-x-8 gap-y-8 xl:grid-cols-[minmax(0,1fr)_26rem]">
-          <section aria-labelledby="round-title" className="reveal min-w-0" style={reveal(2)}>
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-x-8 gap-y-8 xl:grid-cols-[minmax(0,1.1fr)_minmax(26rem,1fr)] 2xl:grid-cols-[minmax(0,1.15fr)_minmax(28rem,1fr)_minmax(24rem,0.85fr)]">
+          <section aria-labelledby="round-title" className="reveal min-w-0 xl:row-span-2 2xl:row-span-1" style={reveal(2)}>
             {useStrip ? (
-              <div role="group" aria-label="Jornadas" className="mb-4 flex gap-1 overflow-x-auto pb-1">
+              <div role="group" aria-label="Jornadas" className="-mx-4 mb-4 flex gap-1 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
                 {group.rounds.map((r, i) => {
                   const selected = i === roundIdx;
                   return (
@@ -218,29 +221,29 @@ export default function JornadasView({
           </section>
 
           {table ? (
-            <aside aria-labelledby="standings-title" className="reveal flex min-w-0 flex-col gap-8 xl:sticky xl:top-20" style={reveal(3)}>
-              <div>
-                <div className="mb-3 flex items-baseline justify-between gap-3">
-                  <h2 id="standings-title" className="text-xl font-semibold tracking-tight">
-                    Clasificación
-                  </h2>
-                  <p className="text-sm text-[var(--text-muted)]">
-                    Tras la {round ? roundTitle(round.label).toLocaleLowerCase("es") : "jornada"}
-                  </p>
-                </div>
-                <GroupStandings groupName={group.name} standings={table} teams={competition.teams} />
+            <aside aria-labelledby="standings-title" className="reveal min-w-0" style={reveal(3)}>
+              <div className="mb-3 flex items-baseline justify-between gap-3">
+                <h2 id="standings-title" className="text-xl font-semibold tracking-tight">
+                  Clasificación
+                </h2>
+                <p className="text-sm text-[var(--text-muted)]">
+                  Tras la {round ? roundTitle(round.label).toLocaleLowerCase("es") : "jornada"}
+                </p>
               </div>
+              <GroupStandings groupName={group.name} standings={table} teams={competition.teams} />
+            </aside>
+          ) : null}
 
-              {race.length >= 2 ? (
-                <div>
-                  <h2 className="mb-3 text-xl font-semibold tracking-tight">Carrera de posiciones</h2>
-                  <PositionRace
-                    rounds={race}
-                    teams={group.teamIds.filter((id) => competition.teams[id]).map((id) => ({ id, name: competition.teams[id].name }))}
-                    ourId={ourTeamId}
-                  />
-                </div>
-              ) : null}
+          {table && race.length >= 2 ? (
+            <aside aria-labelledby="race-title" className="reveal min-w-0 2xl:col-start-3 2xl:row-start-1" style={reveal(4)}>
+              <h2 id="race-title" className="mb-3 text-xl font-semibold tracking-tight">
+                Carrera de posiciones
+              </h2>
+              <PositionRace
+                rounds={race}
+                teams={group.teamIds.filter((id) => competition.teams[id]).map((id) => ({ id, name: competition.teams[id].name }))}
+                ourId={ourTeamId}
+              />
             </aside>
           ) : null}
         </div>

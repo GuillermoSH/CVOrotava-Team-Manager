@@ -21,7 +21,7 @@ const phase = (p: PhaseCounts): string => `inicio ${p.early} · medio ${p.mid} �
 
 function Section({ id, title, note, children }: Readonly<{ id: string; title: string; note?: string; children: ReactNode }>) {
   return (
-    <section aria-labelledby={id} className="max-w-3xl">
+    <section aria-labelledby={id} className="mb-6 break-inside-avoid xl:mb-8 xl:rounded-2xl xl:bg-[var(--surface-faint)] xl:p-5">
       <h2 id={id} className="text-lg font-semibold tracking-tight">
         {title}
       </h2>
@@ -33,7 +33,7 @@ function Section({ id, title, note, children }: Readonly<{ id: string; title: st
 
 function Facts({ items }: Readonly<{ items: [string, string][] }>) {
   return (
-    <dl className="grid grid-cols-1 gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
+    <dl className="grid grid-cols-1 gap-x-8 gap-y-2 text-sm md:max-xl:grid-cols-2">
       {items.map(([k, v]) => (
         <div key={k} className="flex items-baseline justify-between gap-4 border-b border-[var(--glass-border)] py-1.5">
           <dt className="text-[var(--text-secondary)]">{k}</dt>
@@ -62,8 +62,8 @@ export default function TeamProfileView({ ctx }: Readonly<{ ctx: TeamContext }>)
   const brief = buildTeamBrief(p, matches, teams);
 
   return (
-    <div className="flex w-full max-w-[56rem] flex-col gap-10">
-      <div>
+    <div className="w-full max-w-[125rem]">
+      <div className="mb-8 max-w-3xl">
         <Link href="/jornadas" className="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] max-md:min-h-11">
           <FontAwesomeIcon icon={faChevronLeft} className="text-xs" />
           Jornadas
@@ -86,7 +86,10 @@ export default function TeamProfileView({ ctx }: Readonly<{ ctx: TeamContext }>)
         ) : null}
       </div>
 
-      <TeamBrief brief={brief} name={name} />
+      <div className="gap-x-8 md:columns-1 xl:columns-2 2xl:columns-3">
+      <div className="mb-6 break-inside-avoid xl:mb-8">
+        <TeamBrief brief={brief} name={name} />
+      </div>
 
       {p.played > 0 ? (
         <Section id="t-record" title="Resultados">
@@ -114,7 +117,7 @@ export default function TeamProfileView({ ctx }: Readonly<{ ctx: TeamContext }>)
               title="Juego punto a punto"
               note={`Sobre ${p.flow.sets} sets con el marcador jugada a jugada leído (de ${p.timeouts.sets} con acta). Las jugadas en que el equipo saca son «con su saque»; las demás son «al recibir».`}
             >
-              <dl className="grid grid-cols-1 gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
+              <dl className="grid grid-cols-1 gap-x-8 gap-y-2 text-sm md:max-xl:grid-cols-2">
                 {(
                   [
                     ["Gana la jugada con su saque", frac(p.flow.serve)],
@@ -272,6 +275,7 @@ export default function TeamProfileView({ ctx }: Readonly<{ ctx: TeamContext }>)
           })}
         </ul>
       </Section>
+      </div>
     </div>
   );
 }
