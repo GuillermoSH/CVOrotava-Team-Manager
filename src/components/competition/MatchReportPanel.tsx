@@ -138,7 +138,7 @@ export default function MatchReportPanel({ report, home, away }: Readonly<{ repo
   ];
 
   return (
-    <div className="flex max-w-3xl flex-col gap-8">
+    <div className="flex flex-col gap-8">
       {report.status === "review" ? (
         <details className="rounded-xl border border-[var(--color-warning)] bg-[var(--surface-faint)] px-4 py-3 text-sm">
           <summary className="cursor-pointer font-semibold">El acta trae irregularidades: revisa los datos con cuidado</summary>
@@ -150,6 +150,8 @@ export default function MatchReportPanel({ report, home, away }: Readonly<{ repo
         </details>
       ) : null}
 
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-x-10 gap-y-8 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+      <div className="flex flex-col gap-8">
       <Section id="report-facts" title="El partido según el acta">
         <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
           {facts
@@ -172,7 +174,7 @@ export default function MatchReportPanel({ report, home, away }: Readonly<{ repo
 
       {report.sets.length > 0 ? (
       <Section id="report-sets" title="Set a set">
-        <div className={`${box} max-w-xl`}>
+        <div className={box}>
           <table className="w-full min-w-[22rem] border-collapse text-sm">
             <caption className="sr-only">Puntos, duración, tiempos muertos y cambios de cada set</caption>
             <thead>
@@ -248,8 +250,10 @@ export default function MatchReportPanel({ report, home, away }: Readonly<{ repo
       </Section>
       ) : null}
 
+      </div>
+      <div className="flex flex-col gap-8">
       <Section id="report-rosters" title="Plantillas">
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
           <Roster title={home} players={report.players.home} staff={report.staff.home} />
           <Roster title={away} players={report.players.away} staff={report.staff.away} />
         </div>
@@ -285,6 +289,8 @@ export default function MatchReportPanel({ report, home, away }: Readonly<{ repo
           ) : null}
         </Section>
       ) : null}
+      </div>
+      </div>
     </div>
   );
 }

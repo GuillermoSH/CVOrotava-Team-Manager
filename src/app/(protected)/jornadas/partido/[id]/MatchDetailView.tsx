@@ -5,18 +5,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronLeft } from "@fortawesome/free-solid-svg-icons";
-import SegmentedControl from "@/components/ui/SegmentedControl";
-import MatchScoutPanel from "@/components/competition/MatchScoutPanel";
 import MatchReportPanel from "@/components/competition/MatchReportPanel";
 import type { MatchReport } from "@/lib/competition/report";
 import { longDate } from "@/components/stats/competitive/format";
 import { prettyTeamName } from "@/lib/fed/linkPlan";
 import { groupLabel, roundTitle, type CompetitionMatch, type CompetitionTeam } from "@/lib/competition/build";
 import { teamHref } from "@/lib/competition/links";
-import { matchesKnownBefore, scoutMatch } from "@/lib/competition/scout";
 
 type Teams = Record<number, CompetitionTeam>;
-type Tab = "resumen" | "acta" | "scout" | "video";
 
 const STATUS_LABEL: Partial<Record<CompetitionMatch["status"], string>> = {
   postponed: "Aplazado",
@@ -183,7 +179,6 @@ function RivalVideoForm({ fedMatchId, current, onClose }: Readonly<{ fedMatchId:
 export default function MatchDetailView({
   match,
   teams,
-  groupMatches,
   groupName,
   roundLabel,
   backHref,
@@ -194,7 +189,6 @@ export default function MatchDetailView({
 }: Readonly<{
   match: CompetitionMatch;
   teams: Teams;
-  groupMatches: CompetitionMatch[];
   groupName: string;
   roundLabel: string;
   backHref: string;
@@ -209,18 +203,9 @@ export default function MatchDetailView({
   const videoUrl = ours?.video_url ?? rivalVideo?.url ?? null;
   const hasVideo = Boolean(videoUrl);
   const [editingVideo, setEditingVideo] = useState(false);
-  const [tab, setTab] = useState<Tab>(played ? "resumen" : "scout");
 
-  const canScout = match.homeId !== null && match.awayId !== null;
-  const scout = (tab === "scout" || tab === "resumen") && canScout ? scoutMatch(matchesKnownBefore(match, groupMatches), match.homeId!, match.awayId!) : null;
 
   const when = [match.date ? longDate(match.date) : "Fecha por confirmar", match.time, match.venue].filter(Boolean).join(" · ");
-  const options: { value: Tab; label: string }[] = [
-    { value: "resumen", label: "Resumen" },
-    ...(report ? [{ value: "acta" as const, label: "Datos del acta" }] : []),
-    ...(canScout ? [{ value: "scout" as const, label: "Scout" }] : []),
-    ...(hasVideo ? [{ value: "video" as const, label: "Vídeo" }] : []),
-  ];
 
   return (
     <div className="w-full">
@@ -274,63 +259,71 @@ export default function MatchDetailView({
         <RivalVideoForm fedMatchId={match.id} current={rivalVideo?.url ?? null} onClose={() => setEditingVideo(false)} />
       ) : null}
 
-      {options.length > 1 ? (
-        <SegmentedControl aria-label="Secciones del partido" value={tab} options={options} onChange={setTab} className="mb-6" />
-      ) : null}
+      <div className="flex flex-col gap-8">
+        {videoUrl ? (
+          <a
+            href={videoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 w-fit items-center rounded-lg border border-[var(--glass-border)] bg-[var(--surface-faint)] px-4 text-sm font-semibold text-[var(--accent)] hover:bg-[var(--glass-surface)]"
+          >
+            Ver el vídeo del partido
+          </a>
+        ) : null}
 
-      {tab === "resumen" ? (
-        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-x-10 gap-y-8 xl:grid-cols-[minmax(0,1fr)_minmax(28rem,1fr)]">
-          <div className="flex flex-col gap-6">
-          {played ? (
-            <section aria-labelledby="sets-title">
-              <h2 id="sets-title" className="mb-3 text-lg font-semibold tracking-tight">
-                Sets
-              </h2>
-              <SetsTable match={match} home={home} away={away} />
-            </section>
-          ) : (
-            <p className="rounded-xl border border-dashed border-[var(--glass-border)] px-4 py-6 text-sm text-[var(--text-muted)]">
-              Todavía no se ha jugado. En «Scout» tienes cómo llegan los dos equipos.
-            </p>
-          )}
-          {ours?.notes ? (
-            <section aria-labelledby="notes-title">
-              <h2 id="notes-title" className="mb-2 text-lg font-semibold tracking-tight">
-                Notas del club
-              </h2>
-              <p className="whitespace-pre-line text-sm text-[var(--text-secondary)]">{ours.notes}</p>
-            </section>
-          ) : null}
+        {report ? (
+          <MatchReportPanel report={report} home={home} away={away} />
+        ) : (
+          <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-x-10 gap-y-8 xl:grid-cols-2">
+            {played ? (
+              <section aria-labelledby="sets-title">
+                <h2 id="sets-title" className="mb-3 text-lg font-semibold tracking-tight">
+                  Sets
+                </h2>
+                <SetsTable match={match} home={home} away={away} />
+                <p className="mt-3 text-sm text-[var(--text-muted)]">Todavía no tenemos el acta de este partido.</p>
+              </section>
+            ) : (
+              <section aria-labelledby="prep-title">
+                <h2 id="prep-title" className="mb-3 text-lg font-semibold tracking-tight">
+                  Cómo llegan los equipos
+                </h2>
+                <p className="mb-4 text-sm text-[var(--text-muted)]">Todavía no se ha jugado. La estadística de cada equipo recoge sus claves de la temporada.</p>
+                <div className="flex flex-col gap-3 sm:flex-row">
+                  {[match.homeId, match.awayId].map((id) =>
+                    id !== null && teams[id] ? (
+                      <Link
+                        key={id}
+                        href={teamHref(id)}
+                        className="flex min-h-11 flex-1 items-center justify-between gap-3 rounded-xl border border-[var(--glass-border)] bg-[var(--glass-surface)] px-4 py-3 text-sm font-semibold hover:bg-[var(--glass-surface-hover)]"
+                      >
+                        <span className="min-w-0 truncate">{name(teams, id)}</span>
+                        <span className="shrink-0 text-xs text-[var(--accent)]">Ver estadística →</span>
+                      </Link>
+                    ) : null
+                  )}
+                </div>
+              </section>
+            )}
+            {ours?.notes ? (
+              <section aria-labelledby="notes-title">
+                <h2 id="notes-title" className="mb-2 text-lg font-semibold tracking-tight">
+                  Notas del club
+                </h2>
+                <p className="whitespace-pre-line text-sm text-[var(--text-secondary)]">{ours.notes}</p>
+              </section>
+            ) : null}
           </div>
-          {scout && match.homeId !== null && match.awayId !== null ? (
-            <section aria-labelledby="scout-title" className="hidden xl:block">
-              <h2 id="scout-title" className="mb-3 text-lg font-semibold tracking-tight">
-                Cómo llegan los equipos
-              </h2>
-              <MatchScoutPanel scout={scout} homeId={match.homeId} awayId={match.awayId} teams={teams} />
-            </section>
-          ) : null}
-        </div>
-      ) : null}
-
-      {tab === "acta" && report ? <MatchReportPanel report={report} home={home} away={away} /> : null}
-
-      {tab === "scout" && scout && match.homeId !== null && match.awayId !== null ? (
-        <div className="max-w-3xl">
-          <MatchScoutPanel scout={scout} homeId={match.homeId} awayId={match.awayId} teams={teams} />
-        </div>
-      ) : null}
-
-      {tab === "video" && videoUrl ? (
-        <a
-          href={videoUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex min-h-11 items-center rounded-lg border border-[var(--glass-border)] bg-[var(--surface-faint)] px-4 text-sm font-semibold text-[var(--accent)] hover:bg-[var(--glass-surface)]"
-        >
-          Ver el vídeo del partido
-        </a>
-      ) : null}
+        )}
+        {report && ours?.notes ? (
+          <section aria-labelledby="notes-title">
+            <h2 id="notes-title" className="mb-2 text-lg font-semibold tracking-tight">
+              Notas del club
+            </h2>
+            <p className="whitespace-pre-line text-sm text-[var(--text-secondary)]">{ours.notes}</p>
+          </section>
+        ) : null}
+      </div>
     </div>
   );
 }

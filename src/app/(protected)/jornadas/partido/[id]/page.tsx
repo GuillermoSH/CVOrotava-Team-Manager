@@ -28,7 +28,6 @@ export default async function FedMatchPage({ params }: Readonly<{ params: Promis
     <MatchDetailView
       match={ctx.match}
       teams={teams}
-      groupMatches={ctx.group.rounds.flatMap((r) => r.matches)}
       groupName={ctx.group.name}
       roundLabel={ctx.round.label}
       backHref={jornadaHref({ season: ctx.season, gender: ctx.gender, groupId: ctx.group.id, roundIndex })}
