@@ -120,7 +120,7 @@ export default function JornadasView({
   const useStrip = group !== undefined && group.rounds.length > 1 && chips.every((c) => c !== null);
 
   return (
-    <div className="w-full max-w-[125rem]">
+    <div className="w-full">
       <PageHeader
         title="Jornadas"
         subtitle={subtitle}
@@ -156,10 +156,9 @@ export default function JornadasView({
             : "Todavía no hay datos de la federación para esta temporada. Se cargan con la sincronización semanal."}
         </p>
       ) : (
-        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-x-8 gap-y-8 xl:grid-cols-[minmax(0,1.1fr)_minmax(26rem,1fr)] 2xl:grid-cols-[minmax(0,1.15fr)_minmax(28rem,1fr)_minmax(24rem,0.85fr)]">
-          <section aria-labelledby="round-title" className="reveal min-w-0 xl:row-span-2 2xl:row-span-1" style={reveal(2)}>
-            {useStrip ? (
-              <div role="group" aria-label="Jornadas" className="-mx-4 mb-4 flex gap-1 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
+        <>
+        {useStrip && group ? (
+              <div role="group" aria-label="Jornadas" className="reveal -mx-4 mb-6 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden" style={reveal(2)}>
                 {group.rounds.map((r, i) => {
                   const selected = i === roundIdx;
                   return (
@@ -173,7 +172,7 @@ export default function JornadasView({
                       aria-current={selected ? "true" : undefined}
                       aria-label={roundTitle(r.label)}
                       onClick={() => setRound(i)}
-                      className={`relative inline-flex h-9 min-w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg px-2 text-sm font-semibold tabular-nums transition-colors max-md:h-11 max-md:min-w-11 ${
+                      className={`relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg px-2 text-sm font-semibold tabular-nums transition-colors h-11 min-w-11 flex-col gap-0.5 md:h-14 md:min-w-[3.5rem] md:flex-1 ${
                         selected
                           ? "bg-[var(--accent-muted)] text-[var(--accent)] ring-1 ring-[color-mix(in_srgb,var(--accent)_32%,transparent)]"
                           : isDone(r)
@@ -181,7 +180,8 @@ export default function JornadasView({
                             : "text-[var(--text-muted)] hover:bg-[var(--glass-surface)]"
                       }`}
                     >
-                      {chips[i]}
+                      <span className="text-sm leading-none md:text-base">{chips[i]}</span>
+                      {r.startDate ? <span className="hidden text-[11px] font-normal leading-none opacity-70 md:block">{shortDate(r.startDate)}</span> : null}
                       {i === group.currentRound ? (
                         <span aria-hidden className="absolute bottom-1 h-1 w-1 rounded-full bg-[var(--accent)]" />
                       ) : null}
@@ -190,7 +190,8 @@ export default function JornadasView({
                 })}
               </div>
             ) : null}
-
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-x-8 gap-y-8 xl:grid-cols-[minmax(0,1fr)_minmax(28rem,34rem)] 2xl:grid-cols-[minmax(0,1fr)_minmax(30rem,36rem)_minmax(26rem,32rem)]">
+          <section aria-labelledby="round-title" className="reveal min-w-0 xl:row-span-2 2xl:row-span-1" style={reveal(2)}>
             <div className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
               <div className="min-w-0">
                 <h2 id="round-title" className="text-xl font-semibold tracking-tight">
@@ -247,6 +248,7 @@ export default function JornadasView({
             </aside>
           ) : null}
         </div>
+        </>
       )}
     </div>
   );

@@ -37,7 +37,28 @@ function SetsTable({ match, home, away }: Readonly<{ match: CompetitionMatch; ho
   const th = "px-3 py-2 text-xs font-medium text-[var(--text-muted)]";
   const td = "px-3 py-2.5 text-right tabular-nums";
   return (
-    <div className="max-w-2xl overflow-x-auto rounded-xl border border-[var(--glass-border)]">
+    <>
+      <ol aria-hidden className="grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-3">
+        {match.sets.map((s, i) => (
+          <li key={i} className="flex flex-col gap-2 rounded-xl border border-[var(--glass-border)] bg-[var(--glass-surface)] p-4">
+            <span className="text-xs font-medium text-[var(--text-muted)]">Set {i + 1}</span>
+            <span className="flex items-baseline justify-between gap-2 text-2xl tabular-nums">
+              <span className={s.home > s.away ? "font-bold text-[var(--text-primary)]" : "text-[var(--text-muted)]"}>{s.home}</span>
+              <span className="text-sm text-[var(--text-muted)]">–</span>
+              <span className={s.away > s.home ? "font-bold text-[var(--text-primary)]" : "text-[var(--text-muted)]"}>{s.away}</span>
+            </span>
+          </li>
+        ))}
+        <li className="flex flex-col gap-2 rounded-xl bg-[var(--surface-faint)] p-4">
+          <span className="text-xs font-medium text-[var(--text-muted)]">Total de puntos</span>
+          <span className="flex items-baseline justify-between gap-2 text-2xl tabular-nums text-[var(--text-secondary)]">
+            <span>{totalHome}</span>
+            <span className="text-sm text-[var(--text-muted)]">–</span>
+            <span>{totalAway}</span>
+          </span>
+        </li>
+      </ol>
+    <div className="sr-only">
       <table className="w-full min-w-[18rem] border-collapse text-sm">
         <caption className="sr-only">Puntos de cada set</caption>
         <thead>
@@ -73,6 +94,7 @@ function SetsTable({ match, home, away }: Readonly<{ match: CompetitionMatch; ho
         </tfoot>
       </table>
     </div>
+    </>
   );
 }
 
@@ -201,7 +223,7 @@ export default function MatchDetailView({
   ];
 
   return (
-    <div className="w-full max-w-[100rem]">
+    <div className="w-full">
       <Link
         href={backHref}
         className="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] max-md:min-h-11"
@@ -257,7 +279,7 @@ export default function MatchDetailView({
       ) : null}
 
       {tab === "resumen" ? (
-        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-x-10 gap-y-8 xl:grid-cols-[minmax(0,1fr)_minmax(24rem,0.9fr)]">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-x-10 gap-y-8 xl:grid-cols-[minmax(0,1fr)_minmax(28rem,1fr)]">
           <div className="flex flex-col gap-6">
           {played ? (
             <section aria-labelledby="sets-title">

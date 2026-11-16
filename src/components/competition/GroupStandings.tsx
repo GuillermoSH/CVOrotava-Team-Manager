@@ -7,7 +7,7 @@ import type { CompetitionTeam } from "@/lib/competition/build";
 import type { StandingRow } from "@/lib/competition/digest";
 
 const th = "whitespace-nowrap px-2 py-2 text-xs font-medium text-[var(--text-muted)]";
-const td = "whitespace-nowrap px-2 py-2.5 text-right tabular-nums";
+const td = "whitespace-nowrap px-2 py-2.5 text-right tabular-nums lg:py-3.5 lg:text-[0.95rem]";
 
 /** Puestos que ha subido (▲) o bajado (▼) con la jornada; nada si no se ha movido o no hay con qué comparar. */
 function Movement({ value }: Readonly<{ value: number | null }>) {
@@ -80,7 +80,7 @@ export default function GroupStandings({
                 <td className="whitespace-nowrap px-1 py-2.5 text-left text-xs font-semibold tabular-nums">
                   <Movement value={s.movement} />
                 </td>
-                <td className="max-w-[13rem] truncate px-2 py-2.5 text-left">
+                <td className="max-w-[16rem] truncate px-2 py-2.5 text-left lg:py-3.5 lg:text-[0.95rem]">
                   {team ? (
                     <Link href={teamHref(team.id)} className="hover:underline">
                       {prettyTeamName(team.name)}

@@ -62,7 +62,7 @@ export default function TeamProfileView({ ctx }: Readonly<{ ctx: TeamContext }>)
   const brief = buildTeamBrief(p, matches, teams);
 
   return (
-    <div className="w-full max-w-[125rem]">
+    <div className="w-full">
       <div className="mb-8 max-w-3xl">
         <Link href="/jornadas" className="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] max-md:min-h-11">
           <FontAwesomeIcon icon={faChevronLeft} className="text-xs" />
@@ -86,7 +86,7 @@ export default function TeamProfileView({ ctx }: Readonly<{ ctx: TeamContext }>)
         ) : null}
       </div>
 
-      <div className="gap-x-8 md:columns-1 xl:columns-2 2xl:columns-3">
+      <div className="gap-x-8 md:columns-1 xl:columns-2 2xl:columns-3 min-[2200px]:columns-4">
       <div className="mb-6 break-inside-avoid xl:mb-8">
         <TeamBrief brief={brief} name={name} />
       </div>

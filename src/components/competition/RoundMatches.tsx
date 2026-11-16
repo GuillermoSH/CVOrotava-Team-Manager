@@ -36,7 +36,7 @@ function ScoreLine({
   return (
     <>
       <span
-        className={`min-w-0 truncate text-sm ${won ? "font-semibold text-[var(--text-primary)]" : "text-[var(--text-secondary)]"}`}
+        className={`min-w-0 truncate text-sm lg:text-base ${won ? "font-semibold text-[var(--text-primary)]" : "text-[var(--text-secondary)]"}`}
       >
         {name}
       </span>
@@ -64,8 +64,10 @@ function MatchRow({ match, teams }: Readonly<{ match: CompetitionMatch; teams: T
 
   if (match.status === "rest") {
     return (
-      <li className="px-4 py-3 text-sm text-[var(--text-muted)]">
-        Descansa <span className="font-medium text-[var(--text-secondary)]">{teamName(teams, match.homeId ?? match.awayId)}</span>
+      <li className="flex items-center rounded-xl bg-[var(--surface-faint)] px-4 py-3 text-sm text-[var(--text-muted)]">
+        <span>
+          Descansa <span className="font-medium text-[var(--text-secondary)]">{teamName(teams, match.homeId ?? match.awayId)}</span>
+        </span>
       </li>
     );
   }
@@ -74,29 +76,33 @@ function MatchRow({ match, teams }: Readonly<{ match: CompetitionMatch; teams: T
   const awaySetPoints = match.sets.map((s) => ({ own: s.away, rival: s.home }));
 
   return (
-    <li className={`border-l-[3px] ${match.ours ? "border-[var(--accent)] bg-[var(--accent-muted)]" : "border-transparent"}`}>
+    <li className="flex">
       <Link
         href={fedMatchHref(match.id)}
         aria-label={`${teamName(teams, match.homeId)} contra ${teamName(teams, match.awayId)}: ver el partido`}
-        className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-3.5 transition-colors hover:bg-[var(--glass-surface)] max-md:min-h-[4.5rem]"
+        className={`group flex w-full flex-col gap-3 rounded-xl border p-4 transition-colors lg:gap-4 lg:p-5 ${
+          match.ours
+            ? "border-[color-mix(in_srgb,var(--accent)_40%,transparent)] bg-[var(--accent-muted)]"
+            : "border-[var(--glass-border)] bg-[var(--glass-surface)] hover:bg-[var(--glass-surface-hover)]"
+        }`}
       >
-        <span className="grid grid-cols-1 gap-y-2 md:grid-cols-[7rem_minmax(0,1fr)] md:items-center md:gap-x-4">
-          <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 md:block">
-            <span className="block text-sm font-semibold tabular-nums text-[var(--text-primary)]">{match.time ?? "Por fijar"}</span>
-            {STATUS_LABEL[match.status] ? (
-              <span className="mt-1 inline-block rounded bg-[var(--surface-faint)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--text-secondary)]">
-                {STATUS_LABEL[match.status]}
-              </span>
-            ) : null}
-            {match.venue ? <span className="mt-0.5 line-clamp-2 block text-xs text-[var(--text-muted)]">{match.venue}</span> : null}
+        <span className="flex items-center justify-between gap-3 text-xs text-[var(--text-muted)]">
+          <span className="flex min-w-0 items-center gap-2">
+            <span className="text-base font-bold tabular-nums text-[var(--text-primary)] lg:text-lg">{match.time ?? "Por fijar"}</span>
+            {match.venue ? <span className="truncate">{match.venue}</span> : null}
           </span>
-
-          <span className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1">
-            <ScoreLine name={teamName(teams, match.homeId)} won={homeWon} sets={match.homeSets} setPoints={homeSetPoints} played={played} />
-            <ScoreLine name={teamName(teams, match.awayId)} won={awayWon} sets={match.awaySets} setPoints={awaySetPoints} played={played} />
-          </span>
+          {STATUS_LABEL[match.status] ? (
+            <span className="shrink-0 rounded bg-[var(--surface-faint)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--text-secondary)]">
+              {STATUS_LABEL[match.status]}
+            </span>
+          ) : (
+            <FontAwesomeIcon icon={faChevronRight} className="shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden />
+          )}
         </span>
-        <FontAwesomeIcon icon={faChevronRight} className="text-xs text-[var(--text-muted)]" aria-hidden />
+        <span className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-2">
+          <ScoreLine name={teamName(teams, match.homeId)} won={homeWon} sets={match.homeSets} setPoints={homeSetPoints} played={played} />
+          <ScoreLine name={teamName(teams, match.awayId)} won={awayWon} sets={match.awaySets} setPoints={awaySetPoints} played={played} />
+        </span>
       </Link>
     </li>
   );
@@ -112,13 +118,13 @@ export default function RoundMatches({ matches, teams }: Readonly<{ matches: Com
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),1fr))] items-start gap-x-6 gap-y-8">
       {groupByDay(matches).map((day) => (
         <section key={day.date ?? "sin-fecha"} aria-label={day.date ? longDate(day.date) : "Sin fecha"}>
-          <h3 className="mb-2 text-sm font-semibold text-[var(--text-secondary)]">
+          <h3 className="mb-3 text-base font-semibold text-[var(--text-primary)]">
             {day.date ? longDate(day.date) : "Fecha por confirmar"}
           </h3>
-          <ul className="divide-y divide-[var(--glass-border)] overflow-hidden rounded-xl border border-[var(--glass-border)]">
+          <ul className="flex flex-col gap-3">
             {day.matches.map((m) => (
               <MatchRow key={m.id} match={m} teams={teams} />
             ))}

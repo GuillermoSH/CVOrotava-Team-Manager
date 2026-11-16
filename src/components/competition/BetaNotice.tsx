@@ -6,7 +6,7 @@ export default function BetaNotice() {
   return (
     <p
       role="note"
-      className="mb-4 flex max-w-[125rem] items-center gap-2 rounded-lg bg-[var(--surface-faint)] px-3 py-2 text-xs text-[var(--text-secondary)]"
+      className="mb-4 flex items-center gap-2 rounded-lg bg-[var(--surface-faint)] px-3 py-2 text-xs text-[var(--text-secondary)]"
     >
       <FontAwesomeIcon icon={faVial} className="hidden text-[var(--accent)] sm:block" aria-hidden />
       <span className="shrink-0 rounded bg-[var(--accent-muted)] px-1.5 py-0.5 font-semibold text-[var(--accent)]">Beta</span>

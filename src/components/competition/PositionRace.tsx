@@ -75,7 +75,7 @@ export default function PositionRace({
   return (
     <figure>
       <figcaption className="mb-3 text-sm text-[var(--text-secondary)]">{summary}</figcaption>
-      <div className="h-[260px] w-full" role="img" aria-label={`Carrera de posiciones. ${summary}`}>
+      <div className="h-[260px] w-full xl:h-[340px]" role="img" aria-label={`Carrera de posiciones. ${summary}`}>
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: 8, right: 12, left: -8, bottom: 0 }}>
             <CartesianGrid stroke="var(--chart-axis)" vertical={false} />
