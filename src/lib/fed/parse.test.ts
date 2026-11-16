@@ -136,6 +136,12 @@ describe("parseTournamentBundle — liga en curso (Sénior Masculina 2026/27)", 
     expect(b.clubs.every((c) => c.last_season === "2026-27")).toBe(true);
   });
 
+  it("saca el escudo de cada club (una URL https por club)", () => {
+    expect(b.clubLogos.length).toBe(b.clubs.length);
+    expect(new Set(b.clubLogos.map((l) => l.club_id)).size).toBe(b.clubLogos.length);
+    expect(b.clubLogos.every((l) => l.url.startsWith("https://cdn.leverade.com/"))).toBe(true);
+  });
+
   it("grupos con género del torneo", () => {
     expect(b.groups.map((g) => g.name).sort()).toEqual(["GRUPO LAS PALMAS", "GRUPO TENERIFE"]);
     expect(b.groups.every((g) => g.gender === "male")).toBe(true);

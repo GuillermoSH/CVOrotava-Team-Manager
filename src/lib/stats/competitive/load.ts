@@ -65,6 +65,7 @@ export async function loadSeasonDataUncached(season: string, gender: Gender): Pr
       rounds: rounds.filter((r) => gids.has(r.group_id)),
       teams: teams.filter((x) => x.tournament_id === t.id),
       clubs: [],
+      clubLogos: [],
       facilities: [],
       matches: tMatches,
       sets: tMatches.flatMap((m) => m.fed_match_sets.map((s) => ({ match_id: m.id, ...s }))),

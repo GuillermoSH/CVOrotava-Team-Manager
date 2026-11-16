@@ -61,12 +61,21 @@ async function loadCompetitionInput(season: string, gender: Gender): Promise<Com
     ),
   ]);
 
+  // Escudos: opcionales. Sin la migración aplicada la consulta falla y se muestra sin ellos.
+  const logos: Record<number, string> = {};
+  const clubIds = [...new Set(teams.map((t) => t.club_id).filter((id): id is number => id !== null))];
+  if (clubIds.length > 0) {
+    const { data } = await supabaseAdmin.from("fed_clubs").select("id, logo_path").in("id", clubIds).not("logo_path", "is", null);
+    for (const c of data ?? []) logos[c.id as number] = c.logo_path as string;
+  }
+
   return {
     season,
     gender,
     groups,
     rounds,
     teams,
+    logos,
     matches: matches.map(({ fed_facilities, fed_match_sets, ...m }) => {
       const facility = Array.isArray(fed_facilities) ? fed_facilities[0] : fed_facilities;
       return { ...m, facility_name: facility?.name?.trim() || null, sets: fed_match_sets ?? [] };

@@ -122,6 +122,8 @@ export type FedTournamentBundle = {
   rounds: FedRoundRow[];
   teams: FedTeamRow[];
   clubs: FedClubRow[];
+  /** Escudo de cada club según la federación. No se guarda en el espejo: lo descarga `syncClubLogos`. */
+  clubLogos: { club_id: number; url: string }[];
   facilities: FedFacilityRow[];
   matches: FedMatchRow[];
   sets: FedMatchSetRow[];
@@ -290,6 +292,23 @@ export function parseTournamentBundle(doc: JsonApiDocument): FedTournamentBundle
   }
   const clubs: FedClubRow[] = [...clubByName].map(([id, name]) => ({ id, name, last_season: season }));
 
+  // Escudo del equipo que da nombre al club (el mismo criterio que el nombre).
+  const avatarOf = (tm: JsonApiResource): string | null => {
+    const avatar = (tm.meta as { avatar?: { large?: unknown } } | undefined)?.avatar;
+    const url = str(avatar?.large);
+    return url && /^https:\/\//.test(url) ? url : null;
+  };
+  const logoByClub = new Map<number, { name: string; url: string }>();
+  for (const tm of all("team")) {
+    const clubId = int(relId(tm, "club"));
+    const url = avatarOf(tm);
+    if (clubId === null || url === null) continue;
+    const name = (str(tm.attributes?.name) ?? "").trim();
+    const prev = logoByClub.get(clubId);
+    if (prev === undefined || name.length < prev.name.length) logoByClub.set(clubId, { name, url });
+  }
+  const clubLogos = [...logoByClub].map(([club_id, v]) => ({ club_id, url: v.url }));
+
   const facilities: FedFacilityRow[] = all("facility").map((f) => ({
     id: Number(f.id),
     name: (str(f.attributes?.name) ?? `Pabellón ${f.id}`).trim(),
@@ -387,5 +406,5 @@ export function parseTournamentBundle(doc: JsonApiDocument): FedTournamentBundle
     sets.push(...matchSets.sort((a, b) => a.set_number - b.set_number));
   }
 
-  return { tournament, groups, rounds, teams, clubs, facilities, matches, sets };
+  return { tournament, groups, rounds, teams, clubs, clubLogos, facilities, matches, sets };
 }

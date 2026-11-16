@@ -7,6 +7,7 @@ import { prettyTeamName } from "@/lib/fed/linkPlan";
 import { groupByDay, type CompetitionMatch, type CompetitionTeam } from "@/lib/competition/build";
 import { fedMatchHref } from "@/lib/competition/links";
 import { longDate } from "@/components/stats/competitive/format";
+import TeamLogo from "./TeamLogo";
 
 type Teams = Record<number, CompetitionTeam>;
 
@@ -22,12 +23,14 @@ function teamName(teams: Teams, id: number | null): string {
 /** Una línea del marcador: equipo, sets ganados y los puntos de cada set. */
 function ScoreLine({
   name,
+  logoPath,
   won,
   sets,
   setPoints,
   played,
 }: Readonly<{
   name: string;
+  logoPath?: string | null;
   won: boolean;
   sets: number | null;
   setPoints: { own: number; rival: number }[];
@@ -35,10 +38,13 @@ function ScoreLine({
 }>) {
   return (
     <>
-      <span
-        className={`min-w-0 truncate text-sm lg:text-base ${won ? "font-semibold text-[var(--text-primary)]" : "text-[var(--text-secondary)]"}`}
-      >
-        {name}
+      <span className="flex min-w-0 items-center gap-2.5 self-center">
+        <TeamLogo name={name} logoPath={logoPath} size="sm" className="lg:h-8 lg:w-8" />
+        <span
+          className={`min-w-0 truncate text-sm lg:text-base ${won ? "font-semibold text-[var(--text-primary)]" : "text-[var(--text-secondary)]"}`}
+        >
+          {name}
+        </span>
       </span>
       <span className="flex items-baseline justify-end gap-3 tabular-nums">
         <span className={`w-5 text-right text-base ${won ? "font-bold text-[var(--text-primary)]" : "text-[var(--text-secondary)]"}`}>
@@ -100,8 +106,8 @@ function MatchRow({ match, teams }: Readonly<{ match: CompetitionMatch; teams: T
           )}
         </span>
         <span className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-2">
-          <ScoreLine name={teamName(teams, match.homeId)} won={homeWon} sets={match.homeSets} setPoints={homeSetPoints} played={played} />
-          <ScoreLine name={teamName(teams, match.awayId)} won={awayWon} sets={match.awaySets} setPoints={awaySetPoints} played={played} />
+          <ScoreLine name={teamName(teams, match.homeId)} logoPath={match.homeId !== null ? teams[match.homeId]?.logoPath : null} won={homeWon} sets={match.homeSets} setPoints={homeSetPoints} played={played} />
+          <ScoreLine name={teamName(teams, match.awayId)} logoPath={match.awayId !== null ? teams[match.awayId]?.logoPath : null} won={awayWon} sets={match.awaySets} setPoints={awaySetPoints} played={played} />
         </span>
       </Link>
     </li>

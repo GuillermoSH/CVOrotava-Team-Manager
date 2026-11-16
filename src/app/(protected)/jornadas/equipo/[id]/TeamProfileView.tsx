@@ -5,6 +5,7 @@ import { faChevronLeft } from "@fortawesome/free-solid-svg-icons";
 import TeamBrief from "@/components/competition/TeamBrief";
 import { longDate } from "@/components/stats/competitive/format";
 import { prettyTeamName } from "@/lib/fed/linkPlan";
+import TeamLogo from "@/components/competition/TeamLogo";
 import { groupLabel, roundTitle } from "@/lib/competition/build";
 import { fedMatchHref } from "@/lib/competition/links";
 import { buildTeamBrief } from "@/lib/competition/teamBrief";
@@ -68,12 +69,17 @@ export default function TeamProfileView({ ctx }: Readonly<{ ctx: TeamContext }>)
           <FontAwesomeIcon icon={faChevronLeft} className="text-xs" />
           Jornadas
         </Link>
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{name}</h1>
-        <p className="mt-1 text-sm text-[var(--text-muted)]">
-          Temporada {ctx.season}
-          {first ? ` · ${groupLabel(first.name)}` : ""}
-          {first?.standing ? ` · ${first.standing.position}.º con ${first.standing.league_points} puntos` : ""}
-        </p>
+        <div className="flex items-center gap-4">
+          <TeamLogo name={team.name} logoPath={team.logoPath} size="xl" className="max-sm:h-14 max-sm:w-14" />
+          <div className="min-w-0">
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{name}</h1>
+            <p className="mt-1 text-sm text-[var(--text-muted)]">
+              Temporada {ctx.season}
+              {first ? ` · ${groupLabel(first.name)}` : ""}
+              {first?.standing ? ` · ${first.standing.position}.º con ${first.standing.league_points} puntos` : ""}
+            </p>
+          </div>
+        </div>
         <p className="mt-3 text-sm text-[var(--text-secondary)]">
           {p.played === 0
             ? "Todavía no ha jugado ningún partido."

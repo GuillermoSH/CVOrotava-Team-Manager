@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { prettyTeamName } from "@/lib/fed/linkPlan";
 import { teamHref } from "@/lib/competition/links";
+import TeamLogo from "./TeamLogo";
 import type { CompetitionTeam } from "@/lib/competition/build";
 import type { StandingRow } from "@/lib/competition/digest";
 
@@ -80,10 +81,11 @@ export default function GroupStandings({
                 <td className="whitespace-nowrap px-1 py-2.5 text-left text-xs font-semibold tabular-nums">
                   <Movement value={s.movement} />
                 </td>
-                <td className="max-w-[16rem] truncate px-2 py-2.5 text-left lg:py-3.5 lg:text-[0.95rem]">
+                <td className="max-w-[16rem] px-2 py-2.5 text-left lg:py-3.5 lg:text-[0.95rem]">
                   {team ? (
-                    <Link href={teamHref(team.id)} className="hover:underline">
-                      {prettyTeamName(team.name)}
+                    <Link href={teamHref(team.id)} className="flex items-center gap-2.5 hover:underline">
+                      <TeamLogo name={team.name} logoPath={team.logoPath} size="sm" />
+                      <span className="truncate">{prettyTeamName(team.name)}</span>
                     </Link>
                   ) : (
                     `Equipo ${s.teamId}`

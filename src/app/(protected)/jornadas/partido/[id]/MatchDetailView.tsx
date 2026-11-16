@@ -9,6 +9,7 @@ import MatchReportPanel from "@/components/competition/MatchReportPanel";
 import type { MatchReport } from "@/lib/competition/report";
 import { longDate } from "@/components/stats/competitive/format";
 import { prettyTeamName } from "@/lib/fed/linkPlan";
+import TeamLogo from "@/components/competition/TeamLogo";
 import { groupLabel, roundTitle, type CompetitionMatch, type CompetitionTeam } from "@/lib/competition/build";
 import { teamHref } from "@/lib/competition/links";
 
@@ -222,11 +223,17 @@ export default function MatchDetailView({
           {home} contra {away}
         </h1>
         <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-4 sm:gap-x-8 lg:gap-x-14">
-          <p className={`text-right text-lg leading-tight sm:text-2xl lg:text-4xl ${played && (match.homeSets ?? 0) > (match.awaySets ?? 0) ? "font-bold" : "font-medium text-[var(--text-secondary)]"}`}>{match.homeId !== null && teams[match.homeId] ? <Link href={teamHref(match.homeId)} className="hover:underline">{home}</Link> : home}</p>
+          <div className="flex flex-col items-center gap-2 text-center sm:gap-3">
+            <TeamLogo name={home} logoPath={match.homeId !== null ? teams[match.homeId]?.logoPath : null} size="lg" className="lg:h-20 lg:w-20" />
+            <p className={`text-lg leading-tight sm:text-2xl lg:text-4xl ${played && (match.homeSets ?? 0) > (match.awaySets ?? 0) ? "font-bold" : "font-medium text-[var(--text-secondary)]"}`}>{match.homeId !== null && teams[match.homeId] ? <Link href={teamHref(match.homeId)} className="hover:underline">{home}</Link> : home}</p>
+          </div>
           <p className="text-center text-3xl font-bold tabular-nums sm:text-4xl lg:text-6xl" aria-label={played ? `Resultado ${match.homeSets} a ${match.awaySets}` : "Sin jugar"}>
             {played ? `${match.homeSets} – ${match.awaySets}` : "vs"}
           </p>
-          <p className={`text-left text-lg leading-tight sm:text-2xl lg:text-4xl ${played && (match.awaySets ?? 0) > (match.homeSets ?? 0) ? "font-bold" : "font-medium text-[var(--text-secondary)]"}`}>{match.awayId !== null && teams[match.awayId] ? <Link href={teamHref(match.awayId)} className="hover:underline">{away}</Link> : away}</p>
+          <div className="flex flex-col items-center gap-2 text-center sm:gap-3">
+            <TeamLogo name={away} logoPath={match.awayId !== null ? teams[match.awayId]?.logoPath : null} size="lg" className="lg:h-20 lg:w-20" />
+            <p className={`text-lg leading-tight sm:text-2xl lg:text-4xl ${played && (match.awaySets ?? 0) > (match.homeSets ?? 0) ? "font-bold" : "font-medium text-[var(--text-secondary)]"}`}>{match.awayId !== null && teams[match.awayId] ? <Link href={teamHref(match.awayId)} className="hover:underline">{away}</Link> : away}</p>
+          </div>
         </div>
         <p className="mt-4 text-center text-sm text-[var(--text-muted)] lg:mt-6 lg:text-base">
           {when}
