@@ -5,6 +5,7 @@ import { faChevronLeft } from "@fortawesome/free-solid-svg-icons";
 import TeamBrief from "@/components/competition/TeamBrief";
 import { longDate } from "@/components/stats/competitive/format";
 import { prettyTeamName } from "@/lib/fed/linkPlan";
+import TeamLogo from "@/components/competition/TeamLogo";
 import { groupLabel, roundTitle } from "@/lib/competition/build";
 import { fedMatchHref } from "@/lib/competition/links";
 import { buildTeamBrief } from "@/lib/competition/teamBrief";
@@ -21,7 +22,7 @@ const phase = (p: PhaseCounts): string => `inicio ${p.early} · medio ${p.mid} �
 
 function Section({ id, title, note, children }: Readonly<{ id: string; title: string; note?: string; children: ReactNode }>) {
   return (
-    <section aria-labelledby={id} className="max-w-3xl">
+    <section aria-labelledby={id} className="mb-6 break-inside-avoid xl:mb-8 xl:rounded-2xl xl:bg-[var(--surface-faint)] xl:p-5">
       <h2 id={id} className="text-lg font-semibold tracking-tight">
         {title}
       </h2>
@@ -33,7 +34,7 @@ function Section({ id, title, note, children }: Readonly<{ id: string; title: st
 
 function Facts({ items }: Readonly<{ items: [string, string][] }>) {
   return (
-    <dl className="grid grid-cols-1 gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
+    <dl className="grid grid-cols-1 gap-x-8 gap-y-2 text-sm md:max-xl:grid-cols-2">
       {items.map(([k, v]) => (
         <div key={k} className="flex items-baseline justify-between gap-4 border-b border-[var(--glass-border)] py-1.5">
           <dt className="text-[var(--text-secondary)]">{k}</dt>
@@ -62,18 +63,23 @@ export default function TeamProfileView({ ctx }: Readonly<{ ctx: TeamContext }>)
   const brief = buildTeamBrief(p, matches, teams);
 
   return (
-    <div className="flex w-full max-w-[56rem] flex-col gap-10">
-      <div>
+    <div className="w-full">
+      <div className="mb-8 max-w-3xl">
         <Link href="/jornadas" className="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] max-md:min-h-11">
           <FontAwesomeIcon icon={faChevronLeft} className="text-xs" />
           Jornadas
         </Link>
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{name}</h1>
-        <p className="mt-1 text-sm text-[var(--text-muted)]">
-          Temporada {ctx.season}
-          {first ? ` · ${groupLabel(first.name)}` : ""}
-          {first?.standing ? ` · ${first.standing.position}.º con ${first.standing.league_points} puntos` : ""}
-        </p>
+        <div className="flex items-center gap-4">
+          <TeamLogo name={team.name} logoPath={team.logoPath} size="xl" className="max-sm:h-14 max-sm:w-14" />
+          <div className="min-w-0">
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{name}</h1>
+            <p className="mt-1 text-sm text-[var(--text-muted)]">
+              Temporada {ctx.season}
+              {first ? ` · ${groupLabel(first.name)}` : ""}
+              {first?.standing ? ` · ${first.standing.position}.º con ${first.standing.league_points} puntos` : ""}
+            </p>
+          </div>
+        </div>
         <p className="mt-3 text-sm text-[var(--text-secondary)]">
           {p.played === 0
             ? "Todavía no ha jugado ningún partido."
@@ -86,7 +92,10 @@ export default function TeamProfileView({ ctx }: Readonly<{ ctx: TeamContext }>)
         ) : null}
       </div>
 
-      <TeamBrief brief={brief} name={name} />
+      <div className="gap-x-8 md:columns-1 xl:columns-2 2xl:columns-3 min-[2200px]:columns-4">
+      <div className="mb-6 break-inside-avoid xl:mb-8">
+        <TeamBrief brief={brief} name={name} />
+      </div>
 
       {p.played > 0 ? (
         <Section id="t-record" title="Resultados">
@@ -114,7 +123,7 @@ export default function TeamProfileView({ ctx }: Readonly<{ ctx: TeamContext }>)
               title="Juego punto a punto"
               note={`Sobre ${p.flow.sets} sets con el marcador jugada a jugada leído (de ${p.timeouts.sets} con acta). Las jugadas en que el equipo saca son «con su saque»; las demás son «al recibir».`}
             >
-              <dl className="grid grid-cols-1 gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
+              <dl className="grid grid-cols-1 gap-x-8 gap-y-2 text-sm md:max-xl:grid-cols-2">
                 {(
                   [
                     ["Gana la jugada con su saque", frac(p.flow.serve)],
@@ -272,6 +281,7 @@ export default function TeamProfileView({ ctx }: Readonly<{ ctx: TeamContext }>)
           })}
         </ul>
       </Section>
+      </div>
     </div>
   );
 }

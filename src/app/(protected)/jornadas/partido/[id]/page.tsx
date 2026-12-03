@@ -12,8 +12,8 @@ export default async function FedMatchPage({ params }: Readonly<{ params: Promis
 
   const ctx = await getFedMatchContext(Number(id));
   if (!ctx) notFound();
-  // Cada usuario ve solo el género que le toca; sin género asignado se ven los dos.
-  if (user.gender && user.gender !== ctx.gender) notFound();
+  // Cada usuario ve solo el género que le toca; la administración y quien no tiene género asignado ven los dos.
+  if (!user.isAdmin && user.gender && user.gender !== ctx.gender) notFound();
 
   // El acta solo existe de partidos jugados; si falla su lectura, el resto de la página sigue
   const report = ctx.match.status === "played" ? await getMatchReport(ctx.match.id).catch(() => null) : null;
@@ -28,11 +28,11 @@ export default async function FedMatchPage({ params }: Readonly<{ params: Promis
     <MatchDetailView
       match={ctx.match}
       teams={teams}
-      groupMatches={ctx.group.rounds.flatMap((r) => r.matches)}
       groupName={ctx.group.name}
       roundLabel={ctx.round.label}
       backHref={jornadaHref({ season: ctx.season, gender: ctx.gender, groupId: ctx.group.id, roundIndex })}
       ours={ctx.ours}
+      rivalVideo={ctx.rivalVideo}
       report={report}
       isAdmin={user.isAdmin}
     />

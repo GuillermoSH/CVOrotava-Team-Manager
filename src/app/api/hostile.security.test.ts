@@ -126,6 +126,8 @@ const LEVELS: Record<string, Level> = {
   "videos POST": "admin",
   "videos/[id] PUT": "admin",
   "videos/[id] DELETE": "admin",
+  "videos/fed-match POST": "admin",
+  "videos/fed-match DELETE": "admin",
 };
 
 const modules: Record<string, () => Promise<unknown>> = import.meta.glob("/src/app/api/**/route.ts");

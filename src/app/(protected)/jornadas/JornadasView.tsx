@@ -120,29 +120,34 @@ export default function JornadasView({
   const useStrip = group !== undefined && group.rounds.length > 1 && chips.every((c) => c !== null);
 
   return (
-    <div className="w-full max-w-[80rem]">
-      <PageHeader title="Jornadas" subtitle={subtitle} />
-
-      <div className="reveal mb-6 flex flex-wrap items-center gap-x-4 gap-y-3" style={reveal(1)}>
-        <FilterBar
-          className="mb-0"
-          filters={{ season, gender: canPickGender ? gender : undefined }}
-          setFilters={(updater) => {
-            const prev = { season, gender: canPickGender ? gender : undefined };
-            const nextFilters = typeof updater === "function" ? updater(prev) : updater;
-            go({ season: nextFilters.season, gender: nextFilters.gender });
-          }}
-          configs={filterConfigs}
-        />
-        {groups.length > 1 && group ? (
-          <SegmentedControl
-            aria-label="Grupo"
-            value={String(group.id)}
-            options={groups.map((g) => ({ value: String(g.id), label: groupLabel(g.name) }))}
-            onChange={(v) => setGroupId(Number(v))}
-          />
-        ) : null}
-      </div>
+    <div className="w-full">
+      <PageHeader
+        title="Jornadas"
+        subtitle={subtitle}
+        className="reveal relative z-[var(--z-dropdown)]"
+        actions={
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <FilterBar
+              className="mb-0"
+              filters={{ season, gender: canPickGender ? gender : undefined }}
+              setFilters={(updater) => {
+                const prev = { season, gender: canPickGender ? gender : undefined };
+                const nextFilters = typeof updater === "function" ? updater(prev) : updater;
+                go({ season: nextFilters.season, gender: nextFilters.gender });
+              }}
+              configs={filterConfigs}
+            />
+            {groups.length > 1 && group ? (
+              <SegmentedControl
+                aria-label="Grupo"
+                value={String(group.id)}
+                options={groups.map((g) => ({ value: String(g.id), label: groupLabel(g.name) }))}
+                onChange={(v) => setGroupId(Number(v))}
+              />
+            ) : null}
+          </div>
+        }
+      />
 
       {!competition || !group ? (
         <p role={loadFailed ? "alert" : undefined} className="mt-6 text-sm text-[var(--text-muted)]">
@@ -151,10 +156,9 @@ export default function JornadasView({
             : "Todavía no hay datos de la federación para esta temporada. Se cargan con la sincronización semanal."}
         </p>
       ) : (
-        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-x-8 gap-y-8 xl:grid-cols-[minmax(0,1fr)_26rem]">
-          <section aria-labelledby="round-title" className="reveal min-w-0" style={reveal(2)}>
-            {useStrip ? (
-              <div role="group" aria-label="Jornadas" className="mb-4 flex gap-1 overflow-x-auto pb-1">
+        <>
+        {useStrip && group ? (
+              <div role="group" aria-label="Jornadas" className="reveal -mx-4 mb-6 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden" style={reveal(2)}>
                 {group.rounds.map((r, i) => {
                   const selected = i === roundIdx;
                   return (
@@ -168,7 +172,7 @@ export default function JornadasView({
                       aria-current={selected ? "true" : undefined}
                       aria-label={roundTitle(r.label)}
                       onClick={() => setRound(i)}
-                      className={`relative inline-flex h-9 min-w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg px-2 text-sm font-semibold tabular-nums transition-colors max-md:h-11 max-md:min-w-11 ${
+                      className={`relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg px-2 text-sm font-semibold tabular-nums transition-colors h-11 min-w-11 flex-col gap-0.5 md:h-14 md:min-w-[3.5rem] md:flex-1 ${
                         selected
                           ? "bg-[var(--accent-muted)] text-[var(--accent)] ring-1 ring-[color-mix(in_srgb,var(--accent)_32%,transparent)]"
                           : isDone(r)
@@ -176,7 +180,8 @@ export default function JornadasView({
                             : "text-[var(--text-muted)] hover:bg-[var(--glass-surface)]"
                       }`}
                     >
-                      {chips[i]}
+                      <span className="text-sm leading-none md:text-base">{chips[i]}</span>
+                      {r.startDate ? <span className="hidden text-[11px] font-normal leading-none opacity-70 md:block">{shortDate(r.startDate)}</span> : null}
                       {i === group.currentRound ? (
                         <span aria-hidden className="absolute bottom-1 h-1 w-1 rounded-full bg-[var(--accent)]" />
                       ) : null}
@@ -185,7 +190,8 @@ export default function JornadasView({
                 })}
               </div>
             ) : null}
-
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-x-8 gap-y-8 xl:grid-cols-[minmax(0,1fr)_minmax(28rem,34rem)] 2xl:grid-cols-[minmax(0,1fr)_minmax(30rem,36rem)_minmax(26rem,32rem)]">
+          <section aria-labelledby="round-title" className="reveal min-w-0 xl:row-span-2 2xl:row-span-1" style={reveal(2)}>
             <div className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
               <div className="min-w-0">
                 <h2 id="round-title" className="text-xl font-semibold tracking-tight">
@@ -216,32 +222,33 @@ export default function JornadasView({
           </section>
 
           {table ? (
-            <aside aria-labelledby="standings-title" className="reveal flex min-w-0 flex-col gap-8 xl:sticky xl:top-20" style={reveal(3)}>
-              <div>
-                <div className="mb-3 flex items-baseline justify-between gap-3">
-                  <h2 id="standings-title" className="text-xl font-semibold tracking-tight">
-                    Clasificación
-                  </h2>
-                  <p className="text-sm text-[var(--text-muted)]">
-                    Tras la {round ? roundTitle(round.label).toLocaleLowerCase("es") : "jornada"}
-                  </p>
-                </div>
-                <GroupStandings groupName={group.name} standings={table} teams={competition.teams} />
+            <aside aria-labelledby="standings-title" className="reveal min-w-0" style={reveal(3)}>
+              <div className="mb-3 flex items-baseline justify-between gap-3">
+                <h2 id="standings-title" className="text-xl font-semibold tracking-tight">
+                  Clasificación
+                </h2>
+                <p className="text-sm text-[var(--text-muted)]">
+                  Tras la {round ? roundTitle(round.label).toLocaleLowerCase("es") : "jornada"}
+                </p>
               </div>
+              <GroupStandings groupName={group.name} standings={table} teams={competition.teams} />
+            </aside>
+          ) : null}
 
-              {race.length >= 2 ? (
-                <div>
-                  <h2 className="mb-3 text-xl font-semibold tracking-tight">Carrera de posiciones</h2>
-                  <PositionRace
-                    rounds={race}
-                    teams={group.teamIds.filter((id) => competition.teams[id]).map((id) => ({ id, name: competition.teams[id].name }))}
-                    ourId={ourTeamId}
-                  />
-                </div>
-              ) : null}
+          {table && race.length >= 2 ? (
+            <aside aria-labelledby="race-title" className="reveal min-w-0 2xl:col-start-3 2xl:row-start-1" style={reveal(4)}>
+              <h2 id="race-title" className="mb-3 text-xl font-semibold tracking-tight">
+                Carrera de posiciones
+              </h2>
+              <PositionRace
+                rounds={race}
+                teams={group.teamIds.filter((id) => competition.teams[id]).map((id) => ({ id, name: competition.teams[id].name }))}
+                ourId={ourTeamId}
+              />
             </aside>
           ) : null}
         </div>
+        </>
       )}
     </div>
   );

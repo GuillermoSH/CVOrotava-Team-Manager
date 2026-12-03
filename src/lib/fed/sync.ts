@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { getCurrentSeason } from "@/utils/getCurrentSeason";
 import { FCVB_MANAGER_ID, leveradeGet } from "./client";
 import { syncClubContacts, type ClubContactSummary } from "./clubContacts";
+import { syncClubLogos, type ClubLogoSummary } from "./clubLogos";
 import { linkOurMatches, type LinkSummary } from "./linkMatches";
 import { processPendingReports, type ReportsSummary } from "./acta/process";
 import {
@@ -35,6 +36,8 @@ export type FedSyncSummary = {
   link?: LinkSummary;
   /** Contacto de los clubes rivales (email, teléfono, sede). */
   clubContacts?: ClubContactSummary;
+  /** Escudos de los clubes copiados a nuestro Storage. */
+  clubLogos?: ClubLogoSummary;
   /** Actas en PDF leídas en esta pasada. */
   reports?: ReportsSummary;
 };
@@ -204,6 +207,7 @@ export async function syncFed(opts: {
   const range = seasonRange(scope);
   const summary: FedSyncSummary = { scope, tournaments: [], skipped: [] };
   const rivalClubIds = new Set<number>();
+  const logos = new Map<number, string>();
 
   let runId: number | null = null;
   if (!dryRun) {
@@ -242,6 +246,7 @@ export async function syncFed(opts: {
       for (const team of bundle.teams) {
         if (!team.is_our_club && team.club_id !== null) rivalClubIds.add(team.club_id);
       }
+      for (const l of bundle.clubLogos) logos.set(l.club_id, l.url);
 
       const entry = {
         id: t.id,
@@ -279,6 +284,21 @@ export async function syncFed(opts: {
         );
       } catch (err) {
         log(`→ contactos de clubes omitidos: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    }
+
+    if (!dryRun) {
+      // Secundario: sin la migración/bucket aplicados falla aquí y el resto del sync sigue.
+      try {
+        summary.clubLogos = await syncClubLogos({
+          supabase,
+          logos: [...logos].map(([club_id, url]) => ({ club_id, url })),
+          log,
+        });
+        const l = summary.clubLogos;
+        log(`→ escudos: ${l.updated} descargados, ${l.unchanged} sin cambios, ${l.failed} con error`);
+      } catch (err) {
+        log(`→ escudos omitidos: ${err instanceof Error ? err.message : String(err)}`);
       }
     }
 

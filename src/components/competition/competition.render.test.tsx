@@ -105,7 +105,6 @@ describe("detalle de un partido", () => {
   const props = (m: CompetitionMatch, ours: { id: string; video_url: string | null; notes: string | null } | null, isAdmin: boolean) => ({
     match: m,
     teams: comp.teams,
-    groupMatches: all,
     groupName: group.name,
     roundLabel: "12",
     backHref: "/jornadas?season=2025-26",
@@ -132,14 +131,14 @@ describe("detalle de un partido", () => {
     );
     expect(out).toContain('href="/matches/abc?edit=1"');
     expect(out).toContain("Ojo al saque");
-    expect(out).toContain("Vídeo");
+    expect(out).toContain("Ver el vídeo del partido");
   });
 
-  it("un partido por jugar abre directamente en el scout", () => {
+  it("un partido por jugar enlaza con la estadística de cada equipo", () => {
     const base = playedMatches[0];
     const pending = { ...base, status: "scheduled" as const, homeSets: null, awaySets: null, sets: [] };
     const out = clean(renderToStaticMarkup(<MatchDetailView {...props(pending, null, false)} />));
-    expect(out).toContain("Ganados / jugados");
+    expect(out).toContain("Ver estadística");
     expect(out).not.toContain("Total de puntos");
   });
 });

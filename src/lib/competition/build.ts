@@ -15,6 +15,8 @@ export type CompetitionInput = {
   groups: { id: number; name: string; type: string | null; sort_order: number | null }[];
   rounds: { id: number; group_id: number; name: string; sort_order: number | null }[];
   teams: { id: number; name: string; club_id: number | null; is_our_club: boolean }[];
+  /** Ruta del escudo en Storage por ID de club; ausente si aún no se han descargado. */
+  logos?: Record<number, string>;
   matches: {
     id: number;
     group_id: number;
@@ -39,7 +41,14 @@ export type CompetitionInput = {
 
 export type MatchStatus = "played" | "scheduled" | "postponed" | "canceled" | "rest";
 
-export type CompetitionTeam = { id: number; name: string; clubId: number | null; isOurs: boolean };
+export type CompetitionTeam = {
+  id: number;
+  name: string;
+  clubId: number | null;
+  isOurs: boolean;
+  /** Ruta del escudo en el bucket `team-logos`; null si no hay. */
+  logoPath?: string | null;
+};
 
 export type CompetitionMatch = {
   id: number;
@@ -119,7 +128,13 @@ export function pickCurrentRound(rounds: CompetitionRound[], today: string): num
 export function buildCompetition(input: CompetitionInput, today: string): Competition {
   const teams: Record<number, CompetitionTeam> = {};
   for (const t of input.teams) {
-    teams[t.id] = { id: t.id, name: t.name, clubId: t.club_id, isOurs: t.is_our_club };
+    teams[t.id] = {
+      id: t.id,
+      name: t.name,
+      clubId: t.club_id,
+      isOurs: t.is_our_club,
+      logoPath: (t.club_id !== null ? input.logos?.[t.club_id] : undefined) ?? null,
+    };
   }
   const isOurs = (id: number | null) => id !== null && teams[id]?.isOurs === true;
 

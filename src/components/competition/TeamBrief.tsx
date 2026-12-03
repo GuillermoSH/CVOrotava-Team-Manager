@@ -15,7 +15,7 @@ export default function TeamBrief({ brief, name }: Readonly<{ brief: Brief; name
   if (!brief.headline && brief.facts.length === 0 && brief.versusUs.length === 0) return null;
 
   return (
-    <section aria-labelledby="t-brief" className="max-w-3xl rounded-xl border border-[var(--glass-border)] bg-[var(--surface-faint)] p-4 sm:p-5">
+    <section aria-labelledby="t-brief" className="rounded-xl border border-[var(--glass-border)] bg-[var(--surface-faint)] p-4 sm:p-5">
       <h2 id="t-brief" className="text-lg font-semibold tracking-tight">
         Claves para el partido contra {name}
       </h2>

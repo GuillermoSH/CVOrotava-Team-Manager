@@ -61,12 +61,21 @@ async function loadCompetitionInput(season: string, gender: Gender): Promise<Com
     ),
   ]);
 
+  // Escudos: opcionales. Sin la migración aplicada la consulta falla y se muestra sin ellos.
+  const logos: Record<number, string> = {};
+  const clubIds = [...new Set(teams.map((t) => t.club_id).filter((id): id is number => id !== null))];
+  if (clubIds.length > 0) {
+    const { data } = await supabaseAdmin.from("fed_clubs").select("id, logo_path").in("id", clubIds).not("logo_path", "is", null);
+    for (const c of data ?? []) logos[c.id as number] = c.logo_path as string;
+  }
+
   return {
     season,
     gender,
     groups,
     rounds,
     teams,
+    logos,
     matches: matches.map(({ fed_facilities, fed_match_sets, ...m }) => {
       const facility = Array.isArray(fed_facilities) ? fed_facilities[0] : fed_facilities;
       return { ...m, facility_name: facility?.name?.trim() || null, sets: fed_match_sets ?? [] };
@@ -133,6 +142,8 @@ export type FedMatchContext = {
   match: CompetitionMatch;
   /** Nuestro partido enlazado a este de la federación (notas y vídeo son nuestros). */
   ours: { id: string; video_url: string | null; notes: string | null } | null;
+  /** Vídeo subido para este partido cuando no es nuestro (no hay `ours`). */
+  rivalVideo: { id: string; url: string } | null;
 };
 
 /** Un partido de la federación con su competición, su grupo y su jornada; null si no existe. */
@@ -156,6 +167,10 @@ export async function getFedMatchContext(
     .eq("fed_match_id", fedMatchId)
     .maybeSingle();
 
+  const { data: rival } = ours
+    ? { data: null }
+    : await supabaseAdmin.from("videos").select("id, url").eq("fed_match_id", fedMatchId).maybeSingle();
+
   return {
     season,
     gender,
@@ -163,6 +178,7 @@ export async function getFedMatchContext(
     group: grp,
     round,
     match,
+    rivalVideo: rival ? { id: rival.id as string, url: rival.url as string } : null,
     ours: ours ? { id: ours.id as string, video_url: (ours.video_url as string | null) ?? null, notes: (ours.notes as string | null) ?? null } : null,
   };
 }
