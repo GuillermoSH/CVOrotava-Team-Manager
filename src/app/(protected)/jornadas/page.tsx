@@ -10,9 +10,10 @@ export default async function JornadasPage({ searchParams }: Readonly<{ searchPa
   const user = await requireAppUser();
   const params = await searchParams;
 
-  // Cada usuario ve su género; solo quien no tiene uno asignado puede elegir.
-  const canPickGender = !user.gender;
-  const gender = user.gender ?? (params.gender === "female" ? "female" : "male");
+  // Cada usuario ve su género; la administración y quien no tiene uno asignado pueden elegir.
+  const canPickGender = user.isAdmin || !user.gender;
+  const picked = params.gender === "female" || params.gender === "male" ? params.gender : null;
+  const gender = canPickGender ? (picked ?? user.gender ?? "male") : (user.gender ?? "male");
 
   const requested = params.season ? normalizeSeasonId(params.season) : null;
   const season = requested && /^\d{4}-\d{2}$/.test(requested) ? requested : getCurrentSeason();

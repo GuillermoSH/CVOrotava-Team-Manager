@@ -10,8 +10,8 @@ export default async function FedTeamPage({ params }: Readonly<{ params: Promise
 
   const ctx = await getTeamContext(Number(id));
   if (!ctx) notFound();
-  // Cada usuario ve solo el género que le toca; sin género asignado se ven los dos.
-  if (user.gender && user.gender !== ctx.gender) notFound();
+  // Cada usuario ve solo el género que le toca; la administración y quien no tiene género asignado ven los dos.
+  if (!user.isAdmin && user.gender && user.gender !== ctx.gender) notFound();
 
   return <TeamProfileView ctx={ctx} />;
 }
