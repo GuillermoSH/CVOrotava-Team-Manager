@@ -16,12 +16,12 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: "CVOrotava Manager",
+  title: "C.V. Orotava — Manager",
   description: "Plataforma privada para ver partidos, entrenamientos y más!",
-  applicationName: "CV Manager",
+  applicationName: "Manager",
   appleWebApp: {
     capable: true,
-    title: "CV Manager",
+    title: "Manager",
     statusBarStyle: "black",
   },
 };
