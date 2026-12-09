@@ -2,8 +2,9 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "CVOrotava Manager",
-    short_name: "CV Manager",
+    name: "C.V. Orotava - Puerto de la Cruz — Manager",
+    // Bajo el icono caben ~12 caracteres: el icono ya dice de qué club es.
+    short_name: "Manager",
     description: "Plataforma privada para ver partidos, entrenamientos y más!",
     start_url: "/",
     display: "standalone",
