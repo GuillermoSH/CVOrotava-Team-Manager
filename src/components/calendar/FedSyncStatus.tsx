@@ -20,7 +20,7 @@ function formatWhen(iso: string): string {
 
 /**
  * "Federación · actualizado lun 13 oct, 08:00" + botón de sincronizar (admin).
- * Los datos de competición llegan solos cada lunes (cron); el botón es para
+ * Los datos de competición llegan solos cada día (cron); el botón es para
  * resultados metidos tarde o partidos movidos entre semana.
  */
 export default function FedSyncStatus({

@@ -327,7 +327,7 @@ export default function MatchModal({ isOpen, onClose, onSuccess, initialData }: 
                     <FontAwesomeIcon icon={faCircleInfo} className="mt-0.5 text-[var(--accent)]" />
                     <span>
                       Partido de la federación: fecha, hora, pabellón, temporada, resultado y sets se
-                      actualizan solos cada lunes. Aquí puedes editar el rival, el vídeo y las notas.
+                      actualizan solos cada día. Aquí puedes editar el rival, el vídeo y las notas.
                     </span>
                   </p>
                 )}

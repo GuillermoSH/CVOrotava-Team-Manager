@@ -137,7 +137,7 @@ CVOROTAVA_GATE_SECRET=*****
 RESEND_API_KEY=*****
 RESEND_FROM_EMAIL=*****
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
-# Vercel Cron (sincronización semanal con la federación). Vercel lo envía como Bearer.
+# Vercel Cron (sincronización diaria con la federación). Vercel lo envía como Bearer.
 CRON_SECRET=*****
 ```
 
@@ -149,7 +149,7 @@ Las migraciones viven en `supabase/migrations/` (versionadas en git). Tras pull,
 
 Calendario, resultados, sets y clasificaciones de la Liga Canaria Sénior se sincronizan desde la API pública de Leverade (plataforma de la FCVB) a las tablas `fed_*` y de ahí a `matches` / `match_sets`.
 
-- **Automático:** Vercel Cron cada lunes a las 08:00 UTC (`vercel.json` → `/api/cron/fed-sync`, temporada actual).
+- **Automático:** Vercel Cron cada día a las 08:00 UTC (`vercel.json` → `/api/cron/fed-sync`, temporada actual).
 - **Manual (admin):** botón «Sincronizar ahora» en el calendario.
 - **Terminal:** `pnpm fed:sync` (temporada actual), `pnpm fed:sync --all` (histórico desde 2019-20), `pnpm fed:sync --season 2025-26`, `--dry-run` para no escribir.
 
