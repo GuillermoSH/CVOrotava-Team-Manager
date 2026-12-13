@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 export const maxDuration = 300;
 
 /**
- * GET /api/cron/fed-sync — Vercel Cron (lunes por la mañana, ver vercel.json).
+ * GET /api/cron/fed-sync — Vercel Cron (a diario por la mañana, ver vercel.json).
  * Vercel envía `Authorization: Bearer $CRON_SECRET`; sin secreto configurado
  * la ruta queda cerrada.
  */

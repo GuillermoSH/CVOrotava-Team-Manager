@@ -1,6 +1,6 @@
 /**
  * Lee las actas en PDF de la Federación y guarda sus datos en las tablas fed_match_reports / fed_report_*.
- * La sincronización semanal ya lee las nuevas; este script sirve para el histórico y para reprocesar.
+ * La sincronización diaria ya lee las nuevas; este script sirve para el histórico y para reprocesar.
  *
  * Uso (desde la raíz, con .env.local; antes hay que aplicar la migración 20261029120000):
  *   pnpm fed:actas                        # los pendientes (sin leer, a medias o de una versión antigua), 100 como mucho
