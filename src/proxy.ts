@@ -33,12 +33,6 @@ export async function proxy(request: NextRequest) {
   const isApiRoute =
     pathname.startsWith("/api/") && !pathname.startsWith("/api/auth");
 
-  // APIs authenticate in the handler (requireAllowedUser). Skip getUser here
-  // so each fetch isn't a second round-trip to Supabase Auth.
-  if (isApiRoute) {
-    return NextResponse.next({ request });
-  }
-
   let supabaseResponse = NextResponse.next({
     request,
   });
@@ -66,9 +60,23 @@ export async function proxy(request: NextRequest) {
     }
   );
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // getClaims valida el JWT en local (sin viaje a Auth) y refresca la sesión si
+  // caducó. Se hace también en /api/*: si solo se refrescara al navegar, un
+  // fetch y una navegación podrían rotar el mismo refresh token a la vez y
+  // acabar cerrando la sesión. Las APIs siguen autenticando en el handler
+  // (requireAllowedUser, que sí consulta a Auth).
+  const { data: claimsData } = await supabase.auth.getClaims();
+  const jwt = claimsData?.claims;
+  const user = jwt?.sub
+    ? {
+        id: jwt.sub,
+        email: typeof jwt.email === "string" ? jwt.email : undefined,
+      }
+    : null;
+
+  if (isApiRoute) {
+    return supabaseResponse;
+  }
 
   const isPublicPath =
     pathname.startsWith("/login") ||
